@@ -14,13 +14,13 @@ namespace Unity.FPS.Game
         [Tooltip("위험 상태 기준 체력 비율")]
         [SerializeField] private float criticalHealthRatio = 0.3f;
 
-        [Tooltip("데미지 입을 때 등록된 함수 호출")]
+        [Tooltip("데미지 입을 때 호출할 함수")]
         public UnityAction<float> onDamaged;
 
-        [Tooltip("죽을 때 등록된 함수 호출")]
+        [Tooltip("죽을 때 호출할 함수")]
         public UnityAction onDeath;
 
-        [Tooltip("체력 회복할 때 등록된 함수 호출")]
+        [Tooltip("체력 회복할 때 호출할 함수")]
         public UnityAction<float> onHeal;
         #endregion
 
