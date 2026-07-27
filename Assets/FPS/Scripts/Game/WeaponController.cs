@@ -2,6 +2,15 @@ using UnityEngine;
 
 namespace Unity.FPS.Game
 {
+    [System.Serializable]
+    public struct CrosshairData
+    {
+        public Sprite CrosshairSprite;
+        public float CrosshairSize;
+        public Color CrosshairColor;
+
+    }
+
     [RequireComponent(typeof(AudioSource))]
     public class WeaponController : MonoBehaviour
     {
@@ -19,6 +28,12 @@ namespace Unity.FPS.Game
 
         [SerializeField] private AudioSource shootAudioSource;
         [SerializeField] private AudioClip switchWeaponSFX;
+
+        [SerializeField, Tooltip("기본 크로스헤어 데이터")]
+        private CrosshairData crosshairDefault;
+
+        [SerializeField, Tooltip("타겟을 바라보고 있을 때의 크로스헤어 데이터")]
+        private CrosshairData crosshairTargetInSight;
         #endregion
 
         #region Properties
@@ -31,31 +46,6 @@ namespace Unity.FPS.Game
         private void Awake()
         {
             shootAudioSource = GetComponent<AudioSource>();
-        }
-
-        private void OnEnable()
-        {
-
-        }
-
-        private void OnDisable()
-        {
-
-        }
-
-        private void Start()
-        {
-
-        }
-
-        private void Update()
-        {
-
-        }
-
-        private void LateUpdate()
-        {
-
         }
         #endregion
 

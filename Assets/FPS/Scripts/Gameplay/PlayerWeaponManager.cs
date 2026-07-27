@@ -19,7 +19,6 @@ namespace Unity.FPS.Gameplay
         [SerializeField]
         private PlayerInputHandler playerInputHandler;
 
-        [SerializeField]
         private UnityAction<WeaponController> OnSwitchToWeapon;
 
         [SerializeField, Tooltip("무기 교체 상태")]
@@ -36,8 +35,10 @@ namespace Unity.FPS.Gameplay
 
         [SerializeField]
         private int weaponSwitchNewWeaponIndex = -1;
+
         [SerializeField]
         private float weaponSwitchTimeStarted = 0f;
+
         [SerializeField]
         private float weaponSwitchDelay = 1f;
 
@@ -73,9 +74,112 @@ namespace Unity.FPS.Gameplay
                 AddWeapon(weapon);
             }
         }
+
+        private void Update()
+        {
+            if (
+                weaponSwitchState == WeaponSwitchState.Up
+                || weaponSwitchState == WeaponSwitchState.Down
+            )
+            {
+                if (playerInputHandler.GetSwitchWeaponNextInput())
+                {
+                    SwitchWeapon(true);
+                }
+                else if (playerInputHandler.GetSwitchWeaponPreviousInput())
+                {
+                    SwitchWeapon(false);
+                }
+            }
+        }
+
+        private void LateUpdate()
+        {
+            UpdateWeaponSwitchng();
+        }
         #endregion
 
         #region Custom Method
+        // 무기 상태 변화로 무기 교체 연출
+        private void UpdateWeaponSwitchng()
+        {
+            // Lerp 계수
+            float switchingTimeFactor = 0f;
+
+            if (weaponSwitchDelay == 0f)
+            {
+                switchingTimeFactor = 1f;
+            }
+            else
+            {
+                switchingTimeFactor = Mathf.Clamp01(
+                    (Time.time - weaponSwitchTimeStarted) / weaponSwitchDelay
+                );
+            }
+
+            if (switchingTimeFactor >= 1)
+            {
+                if (weaponSwitchState == WeaponSwitchState.PutDownPrevious)
+                {
+                    WeaponController oldWeapon = GetActiveWeapon();
+                    if (oldWeapon != null)
+                    {
+                        oldWeapon.ShowWeapon(false);
+                    }
+
+                    activeWeaponIndex = weaponSwitchNewWeaponIndex;
+                    WeaponController newWeapon = GetWeaponAtSlotIndex(weaponSwitchNewWeaponIndex);
+                    OnSwitchToWeapon?.Invoke(newWeapon);
+
+                    switchingTimeFactor = 0f;
+                    if (newWeapon != null)
+                    {
+                        weaponSwitchTimeStarted = Time.time;
+                        weaponSwitchState = WeaponSwitchState.PutUpNew;
+                        newWeapon.ShowWeapon(true);
+                    }
+                    else
+                    {
+                        weaponSwitchState = WeaponSwitchState.Down;
+                    }
+                }
+                else if (weaponSwitchState == WeaponSwitchState.PutUpNew)
+                {
+                    WeaponController activeWeapon = GetActiveWeapon();
+                    if (activeWeapon != null)
+                    {
+                        activeWeapon.ShowWeapon(true);
+                    }
+
+                    switchingTimeFactor = 0f;
+                    weaponSwitchState = WeaponSwitchState.Up;
+                }
+            }
+
+            // 무기 스위치 이동 연출
+            if (weaponSwitchState == WeaponSwitchState.PutDownPrevious)
+            {
+                weaponMainLocalPosition = Vector3.Lerp(
+                    defaultWeaponPosition.localPosition,
+                    downWeaponPosition.localPosition,
+                    switchingTimeFactor
+                );
+            }
+            else if (weaponSwitchState == WeaponSwitchState.PutUpNew)
+            {
+                weaponMainLocalPosition = Vector3.Lerp(
+                    downWeaponPosition.localPosition,
+                    defaultWeaponPosition.localPosition,
+                    switchingTimeFactor
+                );
+            }
+
+            if (weaponParentSocket != null)
+            {
+                weaponParentSocket.localPosition = weaponMainLocalPosition;
+            }
+        }
+
         public bool AddWeapon(WeaponController weaponPrefab)
         {
             if (weaponPrefab == null)
@@ -139,7 +243,72 @@ namespace Unity.FPS.Gameplay
         // 무기 교체하기, ascendingOrder: 오름차순, 내림차순으로 무기 교체하기
         public void SwitchWeapon(bool ascendingOrder)
         {
+            int newWeaponIndex = -1;
+            int closestSlotDistance = weaponSlots.Length;
+            for (int i = 0; i < weaponSlots.Length; i++)
+            {
+                if (i != activeWeaponIndex && GetWeaponAtSlotIndex(i) != null)
+                {
+                    int distanceToActiveIndex = GetDistanceBetweenWeaponSlots(
+                        activeWeaponIndex,
+                        i,
+                        ascendingOrder
+                    );
+                    if (distanceToActiveIndex < closestSlotDistance)
+                    {
+                        closestSlotDistance = distanceToActiveIndex;
+                        newWeaponIndex = i;
+                    }
+                }
+            }
 
+            // 새로운 무기의 인덱스로 무기 교체
+            SwitchWeaponIndex(newWeaponIndex);
+        }
+
+        private void SwitchWeaponIndex(int newWeaponIndex)
+        {
+            if (
+                newWeaponIndex < 0
+                || newWeaponIndex >= weaponSlots.Length
+                || newWeaponIndex == activeWeaponIndex
+            )
+                return;
+
+            weaponSwitchNewWeaponIndex = newWeaponIndex;
+            weaponSwitchTimeStarted = Time.time;
+
+            if (GetActiveWeapon() == null)
+            {
+                weaponMainLocalPosition = downWeaponPosition.localPosition;
+                weaponSwitchState = WeaponSwitchState.PutUpNew;
+                activeWeaponIndex = weaponSwitchNewWeaponIndex;
+
+                WeaponController newWeapon = GetWeaponAtSlotIndex(weaponSwitchNewWeaponIndex);
+                OnSwitchToWeapon?.Invoke(newWeapon);
+
+                if (newWeapon != null)
+                {
+                    newWeapon.ShowWeapon(true);
+                }
+            }
+            else
+            {
+                weaponSwitchState = WeaponSwitchState.PutDownPrevious;
+            }
+        }
+
+        private int GetDistanceBetweenWeaponSlots(int fromIndex, int toIndex, bool ascendingOrder)
+        {
+            int distance = 0;
+
+            distance = ascendingOrder ? toIndex - fromIndex : fromIndex - toIndex;
+
+            if (distance < 0)
+            {
+                distance = distance + weaponSlots.Length;
+            }
+            return distance;
         }
         #endregion
     }

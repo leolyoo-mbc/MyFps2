@@ -20,17 +20,30 @@ namespace Unity.FPS.Gameplay
         [Tooltip("Used to flip the horizontal input axis")]
         public bool InvertXAxis = false;
 
+        private InputSystem_Actions input;
+
+        void Awake()
+        {
+            input = new InputSystem_Actions();
+        }
+
+        void OnEnable()
+        {
+            input.Enable();
+        }
+
+        void OnDisable()
+        {
+            input.Disable();
+        }
 
         void Start()
-        {   
+        {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
 
-        void LateUpdate()
-        {
-            
-        }
+        void LateUpdate() { }
 
         public bool CanProcessInput()
         {
@@ -41,8 +54,17 @@ namespace Unity.FPS.Gameplay
         {
             if (CanProcessInput())
             {
-                Vector3 move = new Vector3(Input.GetAxisRaw(GameConstants.k_AxisNameHorizontal), 0f,
-                    Input.GetAxisRaw(GameConstants.k_AxisNameVertical));
+                // Vector3 move = new Vector3(
+                //     Input.GetAxisRaw(GameConstants.k_AxisNameHorizontal),
+                //     0f,
+                //     Input.GetAxisRaw(GameConstants.k_AxisNameVertical)
+                // );
+
+                Vector3 move = new Vector3(
+                    input.Player.Move.ReadValue<Vector2>().x,
+                    0f,
+                    input.Player.Move.ReadValue<Vector2>().y
+                );
 
                 // constrain move input to a maximum magnitude of 1, otherwise diagonal movement might exceed the max move speed defined
                 move = Vector3.ClampMagnitude(move, 1);
@@ -67,7 +89,8 @@ namespace Unity.FPS.Gameplay
         {
             if (CanProcessInput())
             {
-                return Input.GetButtonDown(GameConstants.k_ButtonNameJump);
+                // return Input.GetButtonDown(GameConstants.k_ButtonNameJump);
+                return input.Player.Jump.WasPressedThisFrame();
             }
 
             return false;
@@ -77,7 +100,8 @@ namespace Unity.FPS.Gameplay
         {
             if (CanProcessInput())
             {
-                return Input.GetButton(GameConstants.k_ButtonNameJump);
+                // return Input.GetButton(GameConstants.k_ButtonNameJump);
+                return input.Player.Jump.IsPressed();
             }
 
             return false;
@@ -87,7 +111,16 @@ namespace Unity.FPS.Gameplay
         {
             if (CanProcessInput())
             {
-                float i = Input.GetAxisRaw(mouseInputName);
+                // float i = Input.GetAxisRaw(mouseInputName);
+                Vector2 lookInput = input.Player.Look.ReadValue<Vector2>();
+                float i =
+                    mouseInputName == GameConstants.k_MouseAxisNameHorizontal
+                        ? lookInput.x
+                        : lookInput.y;
+
+                // handle inverting horizontal input
+                if (InvertXAxis && mouseInputName == GameConstants.k_MouseAxisNameHorizontal)
+                    i *= -1f;
 
                 // handle inverting vertical input
                 if (InvertYAxis && mouseInputName == GameConstants.k_MouseAxisNameVertical)
@@ -106,35 +139,76 @@ namespace Unity.FPS.Gameplay
         }
 
         public bool GetCrouchInputDown()
-        {            
-            /*if (CanProcessInput())
+        {
+            if (CanProcessInput())
             {
-                return Input.GetButtonDown(GameConstants.k_ButtonNameCrouch);
-            }*/
+                // return Input.GetButtonDown(GameConstants.k_ButtonNameCrouch);
+                return input.Player.Crouch.WasPressedThisFrame();
+            }
 
             return false;
         }
 
         public bool GetCrouchInputReleased()
         {
-            /*if (CanProcessInput())
+            if (CanProcessInput())
             {
-                return Input.GetButtonUp(GameConstants.k_ButtonNameCrouch);
-            }*/
+                // return Input.GetButtonUp(GameConstants.k_ButtonNameCrouch);
+                return input.Player.Crouch.WasReleasedThisFrame();
+            }
 
             return false;
         }
 
         public bool GetSprintInputHeld()
         {
-            /*if (CanProcessInput())
+            if (CanProcessInput())
             {
-                return Input.GetButton(GameConstants.k_ButtonNameSprint);
-            }*/
+                // return Input.GetButton(GameConstants.k_ButtonNameSprint);
+                return input.Player.Sprint.IsPressed();
+            }
 
             return false;
         }
 
-        
+        public bool GetFireInputDown()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Attack.WasPressedThisFrame();
+            }
+
+            return false;
+        }
+
+        public bool GetFireInputHeld()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Attack.IsPressed();
+            }
+
+            return false;
+        }
+
+        public bool GetSwitchWeaponNextInput()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Next.WasPressedThisFrame();
+            }
+
+            return false;
+        }
+
+        public bool GetSwitchWeaponPreviousInput()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Previous.WasPressedThisFrame();
+            }
+
+            return false;
+        }
     }
 }

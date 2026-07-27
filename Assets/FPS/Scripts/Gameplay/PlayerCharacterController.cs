@@ -7,29 +7,36 @@ namespace Unity.FPS.Gameplay
     [RequireComponent(typeof(CharacterController), typeof(PlayerInputHandler), typeof(AudioSource))]
     public class PlayerCharacterController : MonoBehaviour
     {
-        [Header("References")] [Tooltip("Reference to the main camera used for the player")]
+        [Header("References")]
+        [Tooltip("Reference to the main camera used for the player")]
         public Camera PlayerCamera;
 
         [Tooltip("Audio source for footsteps, jump, etc...")]
         public AudioSource AudioSource;
 
-        [Header("General")] [Tooltip("Force applied downward when in the air")]
+        [Header("General")]
+        [Tooltip("Force applied downward when in the air")]
         public float GravityDownForce = 20f;
 
         [Tooltip("Physic layers checked to consider the player grounded")]
         public LayerMask GroundCheckLayers = -1;
 
-        [Tooltip("distance from the bottom of the character controller capsule to test for grounded")]
+        [Tooltip(
+            "distance from the bottom of the character controller capsule to test for grounded"
+        )]
         public float GroundCheckDistance = 0.05f;
 
-        [Header("Movement")] [Tooltip("Max movement speed when grounded (when not sprinting)")]
+        [Header("Movement")]
+        [Tooltip("Max movement speed when grounded (when not sprinting)")]
         public float MaxSpeedOnGround = 10f;
 
         [Tooltip(
-            "Sharpness for the movement when grounded, a low value will make the player accelerate and decelerate slowly, a high value will do the opposite")]
+            "Sharpness for the movement when grounded, a low value will make the player accelerate and decelerate slowly, a high value will do the opposite"
+        )]
         public float MovementSharpnessOnGround = 15;
 
-        [Tooltip("Max movement speed when crouching")] [Range(0, 1)]
+        [Tooltip("Max movement speed when crouching")]
+        [Range(0, 1)]
         public float MaxSpeedCrouchedRatio = 0.5f;
 
         [Tooltip("Max movement speed when not grounded")]
@@ -44,16 +51,20 @@ namespace Unity.FPS.Gameplay
         [Tooltip("Height at which the player dies instantly when falling off the map")]
         public float KillHeight = -50f;
 
-        [Header("Rotation")] [Tooltip("Rotation speed for moving the camera")]
+        [Header("Rotation")]
+        [Tooltip("Rotation speed for moving the camera")]
         public float RotationSpeed = 200f;
 
-        [Range(0.1f, 1f)] [Tooltip("Rotation speed multiplier when aiming")]
+        [Range(0.1f, 1f)]
+        [Tooltip("Rotation speed multiplier when aiming")]
         public float AimingRotationMultiplier = 0.4f;
 
-        [Header("Jump")] [Tooltip("Force applied upward when jumping")]
+        [Header("Jump")]
+        [Tooltip("Force applied upward when jumping")]
         public float JumpForce = 9f;
 
-        [Header("Stance")] [Tooltip("Ratio (0-1) of the character height where the camera will be at")]
+        [Header("Stance")]
+        [Tooltip("Ratio (0-1) of the character height where the camera will be at")]
         public float CameraHeightRatio = 0.9f;
 
         [Tooltip("Height of character when standing")]
@@ -65,7 +76,8 @@ namespace Unity.FPS.Gameplay
         [Tooltip("Speed of crouching transitions")]
         public float CrouchingSharpness = 10f;
 
-        [Header("Audio")] [Tooltip("Amount of footstep sounds played when moving one meter")]
+        [Header("Audio")]
+        [Tooltip("Amount of footstep sounds played when moving one meter")]
         public float FootstepSfxFrequency = 1f;
 
         [Tooltip("Amount of footstep sounds played when moving one meter while sprinting")]
@@ -74,8 +86,11 @@ namespace Unity.FPS.Gameplay
         [Tooltip("Sound played for footsteps")]
         public AudioClip FootstepSfx;
 
-        [Tooltip("Sound played when jumping")] public AudioClip JumpSfx;
-        [Tooltip("Sound played when landing")] public AudioClip LandSfx;
+        [Tooltip("Sound played when jumping")]
+        public AudioClip JumpSfx;
+
+        [Tooltip("Sound played when landing")]
+        public AudioClip LandSfx;
 
         [Tooltip("Sound played when taking damage froma fall")]
         public AudioClip FallDamageSfx;
@@ -106,16 +121,12 @@ namespace Unity.FPS.Gameplay
 
         public float RotationMultiplier
         {
-            get
-            {
-                return 1f;
-            }
+            get { return 1f; }
         }
 
-        
         PlayerInputHandler m_InputHandler;
         CharacterController m_Controller;
-        
+
         Vector3 m_GroundNormal;
         Vector3 m_CharacterVelocity;
         Vector3 m_LatestImpactSpeed;
@@ -127,18 +138,15 @@ namespace Unity.FPS.Gameplay
         const float k_JumpGroundingPreventionTime = 0.2f;
         const float k_GroundCheckDistanceInAir = 0.07f;
 
-        void Awake()
-        {
-            
-        }
+        void Awake() { }
 
         void Start()
         {
             // fetch components on the same gameObject
             m_Controller = GetComponent<CharacterController>();
-            
+
             m_InputHandler = GetComponent<PlayerInputHandler>();
-            
+
             m_Controller.enableOverlapRecovery = true;
 
             // force the crouch state to false when starting
@@ -158,8 +166,9 @@ namespace Unity.FPS.Gameplay
             {
                 // Fall damage
                 float fallSpeed = -Mathf.Min(CharacterVelocity.y, m_LatestImpactSpeed.y);
-                float fallSpeedRatio = (fallSpeed - MinSpeedForFallDamage) /
-                                       (MaxSpeedForFallDamage - MinSpeedForFallDamage);
+                float fallSpeedRatio =
+                    (fallSpeed - MinSpeedForFallDamage)
+                    / (MaxSpeedForFallDamage - MinSpeedForFallDamage);
                 if (RecievesFallDamage && fallSpeedRatio > 0f)
                 {
                     // fall damage SFX
@@ -186,8 +195,9 @@ namespace Unity.FPS.Gameplay
         void GroundCheck()
         {
             // Make sure that the ground check distance while already in air is very small, to prevent suddenly snapping to ground
-            float chosenGroundCheckDistance =
-                IsGrounded ? (m_Controller.skinWidth + GroundCheckDistance) : k_GroundCheckDistanceInAir;
+            float chosenGroundCheckDistance = IsGrounded
+                ? (m_Controller.skinWidth + GroundCheckDistance)
+                : k_GroundCheckDistanceInAir;
 
             // reset values before the ground check
             IsGrounded = false;
@@ -197,17 +207,28 @@ namespace Unity.FPS.Gameplay
             if (Time.time >= m_LastTimeJumped + k_JumpGroundingPreventionTime)
             {
                 // if we're grounded, collect info about the ground normal with a downward capsule cast representing our character capsule
-                if (Physics.CapsuleCast(GetCapsuleBottomHemisphere(), GetCapsuleTopHemisphere(m_Controller.height),
-                    m_Controller.radius, Vector3.down, out RaycastHit hit, chosenGroundCheckDistance, GroundCheckLayers,
-                    QueryTriggerInteraction.Ignore))
+                if (
+                    Physics.CapsuleCast(
+                        GetCapsuleBottomHemisphere(),
+                        GetCapsuleTopHemisphere(m_Controller.height),
+                        m_Controller.radius,
+                        Vector3.down,
+                        out RaycastHit hit,
+                        chosenGroundCheckDistance,
+                        GroundCheckLayers,
+                        QueryTriggerInteraction.Ignore
+                    )
+                )
                 {
                     // storing the upward direction for the surface found
                     m_GroundNormal = hit.normal;
 
                     // Only consider this a valid ground hit if the ground normal goes in the same direction as the character up
                     // and if the slope angle is lower than the character controller's limit
-                    if (Vector3.Dot(hit.normal, transform.up) > 0f &&
-                        IsNormalUnderSlopeLimit(m_GroundNormal))
+                    if (
+                        Vector3.Dot(hit.normal, transform.up) > 0f
+                        && IsNormalUnderSlopeLimit(m_GroundNormal)
+                    )
                     {
                         IsGrounded = true;
 
@@ -227,14 +248,24 @@ namespace Unity.FPS.Gameplay
             {
                 // rotate the transform with the input speed around its local Y axis
                 transform.Rotate(
-                    new Vector3(0f, (m_InputHandler.GetLookInputsHorizontal() * RotationSpeed * RotationMultiplier),
-                        0f), Space.Self);
+                    new Vector3(
+                        0f,
+                        (
+                            m_InputHandler.GetLookInputsHorizontal()
+                            * RotationSpeed
+                            * RotationMultiplier
+                        ),
+                        0f
+                    ),
+                    Space.Self
+                );
             }
 
             // vertical camera rotation
             {
                 // add vertical inputs to the camera's vertical angle
-                m_CameraVerticalAngle += m_InputHandler.GetLookInputsVertical() * RotationSpeed * RotationMultiplier;
+                m_CameraVerticalAngle +=
+                    m_InputHandler.GetLookInputsVertical() * RotationSpeed * RotationMultiplier;
 
                 // limit the camera's vertical angle to min/max
                 m_CameraVerticalAngle = Mathf.Clamp(m_CameraVerticalAngle, -89f, 89f);
@@ -254,7 +285,9 @@ namespace Unity.FPS.Gameplay
                 float speedModifier = isSprinting ? SprintSpeedModifier : 1f;
 
                 // converts move input to a worldspace vector based on our character's transform orientation
-                Vector3 worldspaceMoveInput = transform.TransformVector(m_InputHandler.GetMoveInput());
+                Vector3 worldspaceMoveInput = transform.TransformVector(
+                    m_InputHandler.GetMoveInput()
+                );
 
                 // handle grounded movement
                 if (IsGrounded)
@@ -264,12 +297,16 @@ namespace Unity.FPS.Gameplay
                     // reduce speed if crouching by crouch speed ratio
                     if (IsCrouching)
                         targetVelocity *= MaxSpeedCrouchedRatio;
-                    targetVelocity = GetDirectionReorientedOnSlope(targetVelocity.normalized, m_GroundNormal) *
-                                     targetVelocity.magnitude;
+                    targetVelocity =
+                        GetDirectionReorientedOnSlope(targetVelocity.normalized, m_GroundNormal)
+                        * targetVelocity.magnitude;
 
                     // smoothly interpolate between our current velocity and the target velocity based on acceleration speed
-                    CharacterVelocity = Vector3.Lerp(CharacterVelocity, targetVelocity,
-                        MovementSharpnessOnGround * Time.deltaTime);
+                    CharacterVelocity = Vector3.Lerp(
+                        CharacterVelocity,
+                        targetVelocity,
+                        MovementSharpnessOnGround * Time.deltaTime
+                    );
 
                     // jumping
                     if (IsGrounded && m_InputHandler.GetJumpInputDown())
@@ -278,7 +315,11 @@ namespace Unity.FPS.Gameplay
                         if (SetCrouchingState(false, false))
                         {
                             // start by canceling out the vertical component of our velocity
-                            CharacterVelocity = new Vector3(CharacterVelocity.x, 0f, CharacterVelocity.z);
+                            CharacterVelocity = new Vector3(
+                                CharacterVelocity.x,
+                                0f,
+                                CharacterVelocity.z
+                            );
 
                             // then, add the jumpSpeed value upwards
                             CharacterVelocity += Vector3.up * JumpForce;
@@ -297,8 +338,9 @@ namespace Unity.FPS.Gameplay
                     }
 
                     // footsteps sound
-                    float chosenFootstepSfxFrequency =
-                        (isSprinting ? FootstepSfxFrequencyWhileSprinting : FootstepSfxFrequency);
+                    float chosenFootstepSfxFrequency = (
+                        isSprinting ? FootstepSfxFrequencyWhileSprinting : FootstepSfxFrequency
+                    );
                     if (m_FootstepDistanceCounter >= 1f / chosenFootstepSfxFrequency)
                     {
                         m_FootstepDistanceCounter = 0f;
@@ -312,12 +354,19 @@ namespace Unity.FPS.Gameplay
                 else
                 {
                     // add air acceleration
-                    CharacterVelocity += worldspaceMoveInput * AccelerationSpeedInAir * Time.deltaTime;
+                    CharacterVelocity +=
+                        worldspaceMoveInput * AccelerationSpeedInAir * Time.deltaTime;
 
                     // limit air speed to a maximum, but only horizontally
                     float verticalVelocity = CharacterVelocity.y;
-                    Vector3 horizontalVelocity = Vector3.ProjectOnPlane(CharacterVelocity, Vector3.up);
-                    horizontalVelocity = Vector3.ClampMagnitude(horizontalVelocity, MaxSpeedInAir * speedModifier);
+                    Vector3 horizontalVelocity = Vector3.ProjectOnPlane(
+                        CharacterVelocity,
+                        Vector3.up
+                    );
+                    horizontalVelocity = Vector3.ClampMagnitude(
+                        horizontalVelocity,
+                        MaxSpeedInAir * speedModifier
+                    );
                     CharacterVelocity = horizontalVelocity + (Vector3.up * verticalVelocity);
 
                     // apply the gravity to the velocity
@@ -332,9 +381,18 @@ namespace Unity.FPS.Gameplay
 
             // detect obstructions to adjust velocity accordingly
             m_LatestImpactSpeed = Vector3.zero;
-            if (Physics.CapsuleCast(capsuleBottomBeforeMove, capsuleTopBeforeMove, m_Controller.radius,
-                CharacterVelocity.normalized, out RaycastHit hit, CharacterVelocity.magnitude * Time.deltaTime, -1,
-                QueryTriggerInteraction.Ignore))
+            if (
+                Physics.CapsuleCast(
+                    capsuleBottomBeforeMove,
+                    capsuleTopBeforeMove,
+                    m_Controller.radius,
+                    CharacterVelocity.normalized,
+                    out RaycastHit hit,
+                    CharacterVelocity.magnitude * Time.deltaTime,
+                    -1,
+                    QueryTriggerInteraction.Ignore
+                )
+            )
             {
                 // We remember the last impact speed because the fall damage logic might need it
                 m_LatestImpactSpeed = CharacterVelocity;
@@ -349,13 +407,13 @@ namespace Unity.FPS.Gameplay
             return Vector3.Angle(transform.up, normal) <= m_Controller.slopeLimit;
         }
 
-        // Gets the center point of the bottom hemisphere of the character controller capsule    
+        // Gets the center point of the bottom hemisphere of the character controller capsule
         Vector3 GetCapsuleBottomHemisphere()
         {
             return transform.position + (transform.up * m_Controller.radius);
         }
 
-        // Gets the center point of the top hemisphere of the character controller capsule    
+        // Gets the center point of the top hemisphere of the character controller capsule
         Vector3 GetCapsuleTopHemisphere(float atHeight)
         {
             return transform.position + (transform.up * (atHeight - m_Controller.radius));
@@ -375,17 +433,24 @@ namespace Unity.FPS.Gameplay
             {
                 m_Controller.height = m_TargetCharacterHeight;
                 m_Controller.center = Vector3.up * m_Controller.height * 0.5f;
-                PlayerCamera.transform.localPosition = Vector3.up * m_TargetCharacterHeight * CameraHeightRatio;
+                PlayerCamera.transform.localPosition =
+                    Vector3.up * m_TargetCharacterHeight * CameraHeightRatio;
             }
             // Update smooth height
             else if (m_Controller.height != m_TargetCharacterHeight)
             {
                 // resize the capsule and adjust camera position
-                m_Controller.height = Mathf.Lerp(m_Controller.height, m_TargetCharacterHeight,
-                    CrouchingSharpness * Time.deltaTime);
+                m_Controller.height = Mathf.Lerp(
+                    m_Controller.height,
+                    m_TargetCharacterHeight,
+                    CrouchingSharpness * Time.deltaTime
+                );
                 m_Controller.center = Vector3.up * m_Controller.height * 0.5f;
-                PlayerCamera.transform.localPosition = Vector3.Lerp(PlayerCamera.transform.localPosition,
-                    Vector3.up * m_TargetCharacterHeight * CameraHeightRatio, CrouchingSharpness * Time.deltaTime);
+                PlayerCamera.transform.localPosition = Vector3.Lerp(
+                    PlayerCamera.transform.localPosition,
+                    Vector3.up * m_TargetCharacterHeight * CameraHeightRatio,
+                    CrouchingSharpness * Time.deltaTime
+                );
             }
         }
 
@@ -407,7 +472,8 @@ namespace Unity.FPS.Gameplay
                         GetCapsuleTopHemisphere(CapsuleHeightStanding),
                         m_Controller.radius,
                         -1,
-                        QueryTriggerInteraction.Ignore);
+                        QueryTriggerInteraction.Ignore
+                    );
                     foreach (Collider c in standingOverlaps)
                     {
                         if (c != m_Controller)

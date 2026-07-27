@@ -5546,7 +5546,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dac5ddb3ce9b8884ca9588dc620ffcab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  LookSensitivity: 1
+  LookSensitivity: 0.1
   WebglLookSensitivityMultiplier: 0.25
   TriggerAxisThreshold: 0.4
   InvertYAxis: 1
@@ -5595,6 +5595,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0bc1ae5ad04c2354693c3c19e8c54722, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Unity.FPS.Gameplay.PlayerWeaponManager
+  playerInputHandler: {fileID: 0}
+  weaponSwitchState: 1
+  weaponMainLocalPosition: {x: 0, y: 0, z: 0}
+  defaultWeaponPosition: {fileID: 1841072762710260398}
+  downWeaponPosition: {fileID: 4149389865222750965}
+  weaponSwitchNewWeaponIndex: -1
+  weaponSwitchTimeStarted: 0
+  weaponSwitchDelay: 1
   startingWeapons:
   - {fileID: -705476577579353859, guid: f8d0f5e493ee9ac458392c291b57caee, type: 3}
   - {fileID: 2536157624365422380, guid: a00b3bdb266e3d64492cda057278eca0, type: 3}
