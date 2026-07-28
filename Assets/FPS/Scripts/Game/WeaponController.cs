@@ -34,12 +34,20 @@ namespace Unity.FPS.Game
 
         [SerializeField, Tooltip("타겟을 바라보고 있을 때의 크로스헤어 데이터")]
         private CrosshairData crosshairTargetInSight;
+
+        [SerializeField, Tooltip("조준시 줌 비율"), Range(0, 1)]
+        private float aimZoomRatio = 1f;
+        [SerializeField, Tooltip("조준 위치 이동시 무기별 위치 조정값")]
+        private Vector3 aimOffset = Vector3.zero;
         #endregion
 
         #region Properties
         public GameObject Owner { get => owner; set => owner = value; }
         public GameObject SourcePrefab { get => sourcePrefab; set => sourcePrefab = value; }
         public bool IsWeaponActive => isWeaponActive;
+
+        public float AimZoomRatio => aimZoomRatio;
+        public Vector3 AimOffset => aimOffset;
         #endregion
 
         #region Unity Event Method

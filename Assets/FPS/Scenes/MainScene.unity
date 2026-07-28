@@ -5600,9 +5600,7 @@ MonoBehaviour:
   weaponMainLocalPosition: {x: 0, y: 0, z: 0}
   defaultWeaponPosition: {fileID: 1841072762710260398}
   downWeaponPosition: {fileID: 4149389865222750965}
-  weaponSwitchNewWeaponIndex: -1
-  weaponSwitchTimeStarted: 0
-  weaponSwitchDelay: 1
+  aimingWeaponPosition: {fileID: 8528395496428365225}
   startingWeapons:
   - {fileID: -705476577579353859, guid: f8d0f5e493ee9ac458392c291b57caee, type: 3}
   - {fileID: 2536157624365422380, guid: a00b3bdb266e3d64492cda057278eca0, type: 3}
@@ -5619,6 +5617,16 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   activeWeaponIndex: 0
+  weaponSwitchNewWeaponIndex: -1
+  weaponSwitchTimeStarted: 0
+  weaponSwitchDelay: 1
+  isPointingAtEnemy: 0
+  weaponCamera: {fileID: 4204578337510974491}
+  playerCharacterController: {fileID: 3363413185211960582}
+  defaultFov: 60
+  weaponFovMultiplier: 1
+  isAiming: 0
+  aimingAnimationSpeed: 10
 --- !u!4 &8528395496428365225
 Transform:
   m_ObjectHideFlags: 0

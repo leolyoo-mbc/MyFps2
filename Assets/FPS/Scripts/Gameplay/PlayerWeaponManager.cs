@@ -33,14 +33,8 @@ namespace Unity.FPS.Gameplay
         [SerializeField, Tooltip("내린 무기 위치")]
         private Transform downWeaponPosition;
 
-        [SerializeField]
-        private int weaponSwitchNewWeaponIndex = -1;
-
-        [SerializeField]
-        private float weaponSwitchTimeStarted = 0f;
-
-        [SerializeField]
-        private float weaponSwitchDelay = 1f;
+        [SerializeField, Tooltip("무기 조준 위치")]
+        private Transform aimingWeaponPosition;
 
         [SerializeField]
         private List<WeaponController> startingWeapons = new();
@@ -53,16 +47,47 @@ namespace Unity.FPS.Gameplay
 
         [SerializeField]
         private int activeWeaponIndex = 0;
+
+        [Header("교체 연출에 필요한 설정값")]
+        [SerializeField]
+        private int weaponSwitchNewWeaponIndex = -1;
+        [SerializeField]
+        private float weaponSwitchTimeStarted = 0f;
+        [SerializeField]
+        private float weaponSwitchDelay = 1f;
+
+        [Header("적 타겟팅")]
+        [SerializeField, Tooltip("적 타겟팅 여부")]
+        private bool isPointingAtEnemy = false;
+        [SerializeField, Tooltip("무기 전용 카메라")]
+        private Camera weaponCamera;
+
+        [Header("카메라")]
+        [SerializeField]
+        private PlayerCharacterController playerCharacterController;
+        [SerializeField, Tooltip("FOV 기본값")]
+        private float defaultFov = 60f;
+        [SerializeField, Tooltip("무기 FOV 계수값")]
+        private float weaponFovMultiplier = 1f;
+
+        [Header("조준")]
+        [SerializeField, Tooltip("조준 여부")]
+        private bool isAiming = false;
+        [SerializeField, Tooltip("조준 연출 속도")]
+        private float aimingAnimationSpeed = 10f;
         #endregion
 
         #region Properties
         public int ActiveWeaponIndex => activeWeaponIndex;
+        public bool IsPointingAtEnemy => isPointingAtEnemy;
+        public bool IsAiming => isAiming;
         #endregion
 
         #region Unity Event Method
         private void Awake()
         {
             playerInputHandler = GetComponent<PlayerInputHandler>();
+            playerCharacterController = GetComponent<PlayerCharacterController>();
         }
 
         private void Start()
@@ -75,8 +100,22 @@ namespace Unity.FPS.Gameplay
             }
         }
 
+        private void OnEnable()
+        {
+            OnSwitchToWeapon += OnWeaponSwitched;
+        }
+
+        private void OnDisable()
+        {
+            OnSwitchToWeapon -= OnWeaponSwitched;
+        }
+
         private void Update()
         {
+            WeaponController activeWeapon = GetActiveWeapon();
+
+            isAiming = playerInputHandler.GetAimInputHeld();
+
             if (
                 weaponSwitchState == WeaponSwitchState.Up
                 || weaponSwitchState == WeaponSwitchState.Down
@@ -91,15 +130,64 @@ namespace Unity.FPS.Gameplay
                     SwitchWeapon(false);
                 }
             }
+
+            isPointingAtEnemy = false;
+
+            if (activeWeapon)
+            {
+                if (Physics.Raycast(weaponCamera.transform.position,
+                    weaponCamera.transform.forward, out RaycastHit hit, 100f))
+                {
+                    //Debug.Log($"hit {hit.collider.gameObject.name}");
+                    Health enemyHealth = hit.collider.GetComponentInParent<Health>();
+                    if (enemyHealth)
+                    {
+                        isPointingAtEnemy = true;
+                    }
+                }
+            }
         }
 
         private void LateUpdate()
         {
+            UpdateWeaponAiming();
             UpdateWeaponSwitchng();
         }
+
+
         #endregion
 
         #region Custom Method
+        public void SetFov(float fov)
+        {
+            playerCharacterController.PlayerCamera.fieldOfView = fov;
+            weaponCamera.fieldOfView = fov * weaponFovMultiplier;
+        }
+
+        private void UpdateWeaponAiming()
+        {
+            //상태 체크
+            if (weaponSwitchState != WeaponSwitchState.Up)
+                return;
+
+            WeaponController activeWeapon = GetActiveWeapon();
+            if (IsAiming && activeWeapon)
+            {
+                weaponMainLocalPosition = Vector3.Lerp(weaponMainLocalPosition,
+                   aimingWeaponPosition.localPosition + activeWeapon.AimOffset,
+                   aimingAnimationSpeed * Time.deltaTime);
+                SetFov(Mathf.Lerp(playerCharacterController.PlayerCamera.fieldOfView,
+                    activeWeapon.AimZoomRatio * defaultFov, aimingAnimationSpeed * Time.deltaTime));
+            }
+            else
+            {
+                weaponMainLocalPosition = Vector3.Lerp(weaponMainLocalPosition,
+                   defaultWeaponPosition.localPosition, aimingAnimationSpeed * Time.deltaTime);
+                SetFov(Mathf.Lerp(playerCharacterController.PlayerCamera.fieldOfView,
+                    defaultFov, aimingAnimationSpeed * Time.deltaTime));
+            }
+        }
+
         // 무기 상태 변화로 무기 교체 연출
         private void UpdateWeaponSwitchng()
         {
@@ -136,7 +224,6 @@ namespace Unity.FPS.Gameplay
                     {
                         weaponSwitchTimeStarted = Time.time;
                         weaponSwitchState = WeaponSwitchState.PutUpNew;
-                        newWeapon.ShowWeapon(true);
                     }
                     else
                     {
@@ -145,13 +232,6 @@ namespace Unity.FPS.Gameplay
                 }
                 else if (weaponSwitchState == WeaponSwitchState.PutUpNew)
                 {
-                    WeaponController activeWeapon = GetActiveWeapon();
-                    if (activeWeapon != null)
-                    {
-                        activeWeapon.ShowWeapon(true);
-                    }
-
-                    switchingTimeFactor = 0f;
                     weaponSwitchState = WeaponSwitchState.Up;
                 }
             }
@@ -309,6 +389,14 @@ namespace Unity.FPS.Gameplay
                 distance = distance + weaponSlots.Length;
             }
             return distance;
+        }
+
+        private void OnWeaponSwitched(WeaponController newWeapon)
+        {
+            if (newWeapon != null)
+            {
+                newWeapon.ShowWeapon(true);
+            }
         }
         #endregion
     }

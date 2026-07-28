@@ -210,5 +210,14 @@ namespace Unity.FPS.Gameplay
 
             return false;
         }
+
+        public bool GetAimInputHeld()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Aim.IsPressed();
+            }
+            return false;
+        }
     }
 }
