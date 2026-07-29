@@ -148,16 +148,19 @@ MonoBehaviour:
   owner: {fileID: 0}
   sourcePrefab: {fileID: 0}
   isWeaponActive: 0
-  shootAudioSource: {fileID: 0}
+  shootAudioSource: {fileID: 7583640433812654122}
   switchWeaponSFX: {fileID: 0}
   crosshairDefault:
     CrosshairSprite: {fileID: 21300000, guid: a8a503999a320ea4894a2aaafafdf9d0, type: 3}
-    CrosshairSize: 0
-    CrosshairColor: {r: 0, g: 0, b: 0, a: 0}
+    CrosshairSize: 100
+    CrosshairColor: {r: 0.5019608, g: 1, b: 0, a: 1}
   crosshairTargetInSight:
     CrosshairSprite: {fileID: 21300000, guid: a8a503999a320ea4894a2aaafafdf9d0, type: 3}
-    CrosshairSize: 0
-    CrosshairColor: {r: 0, g: 0, b: 0, a: 0}
+    CrosshairSize: 100
+    CrosshairColor: {r: 0.4309286, g: 0.8584906, b: 0, a: 1}
+  aimZoomRatio: 0.8
+  aimOffset: {x: 0, y: 0, z: 0}
+  shootType: 2
 --- !u!1 &2990922162098100101
 GameObject:
   m_ObjectHideFlags: 0

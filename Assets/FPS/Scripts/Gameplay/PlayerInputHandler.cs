@@ -191,6 +191,16 @@ namespace Unity.FPS.Gameplay
             return false;
         }
 
+        public bool GetFireInputReleased()
+        {
+            if (CanProcessInput())
+            {
+                return input.Player.Attack.WasReleasedThisFrame();
+            }
+
+            return false;
+        }
+
         public bool GetSwitchWeaponNextInput()
         {
             if (CanProcessInput())

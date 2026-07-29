@@ -5,6 +5,8 @@ using UnityEngine.Events;
 
 namespace Unity.FPS.Gameplay
 {
+    [RequireComponent(typeof(PlayerInputHandler))]
+    [RequireComponent(typeof(PlayerCharacterController))]
     public class PlayerWeaponManager : MonoBehaviour
     {
         public enum WeaponSwitchState
@@ -19,8 +21,21 @@ namespace Unity.FPS.Gameplay
         [SerializeField]
         private PlayerInputHandler playerInputHandler;
 
-        private UnityAction<WeaponController> OnSwitchToWeapon;
+        public UnityAction<WeaponController> OnSwitchToWeapon;
 
+        [SerializeField]
+        private List<WeaponController> startingWeapons = new();
+
+        [SerializeField]
+        private Transform weaponParentSocket;
+
+        [SerializeField]
+        private WeaponController[] weaponSlots = new WeaponController[9];
+
+        [SerializeField]
+        private int activeWeaponIndex = 0;
+
+        [Header("무기 교체 관련")]
         [SerializeField, Tooltip("무기 교체 상태")]
         private WeaponSwitchState weaponSwitchState = WeaponSwitchState.Down;
 
@@ -35,18 +50,6 @@ namespace Unity.FPS.Gameplay
 
         [SerializeField, Tooltip("무기 조준 위치")]
         private Transform aimingWeaponPosition;
-
-        [SerializeField]
-        private List<WeaponController> startingWeapons = new();
-
-        [SerializeField]
-        private Transform weaponParentSocket;
-
-        [SerializeField]
-        private WeaponController[] weaponSlots = new WeaponController[9];
-
-        [SerializeField]
-        private int activeWeaponIndex = 0;
 
         [Header("교체 연출에 필요한 설정값")]
         [SerializeField]
@@ -75,6 +78,23 @@ namespace Unity.FPS.Gameplay
         private bool isAiming = false;
         [SerializeField, Tooltip("조준 연출 속도")]
         private float aimingAnimationSpeed = 10f;
+
+        [Header("무기 흔들림")]
+        [SerializeField, Tooltip("Sin 곡선의 속도 계수")]
+        private float bobFrequency = 10f;
+        [SerializeField, Tooltip("무기 흔들림의 Lerp 계수")]
+        private float bobSharpness = 10f;
+        [SerializeField, Tooltip("기본 흔들림")]
+        private float defaultBobAmount = 0.05f;
+        [SerializeField, Tooltip("조준 시 흔들림")]
+        private float aimingBobAmount = 0.02f;
+
+        [SerializeField, Tooltip("이동 속도에 따른 흔들림 계수")]
+        private float m_WeaponBobFactor;
+        [SerializeField, Tooltip("바로 이전 프레임에서의 캐릭터 위치")]
+        private Vector3 m_LastCharactorPosition;
+        [SerializeField, Tooltip("최종적으로 계산된 흔들림")]
+        private Vector3 m_WeaponBobLocalPosition;
         #endregion
 
         #region Properties
@@ -114,6 +134,18 @@ namespace Unity.FPS.Gameplay
         {
             WeaponController activeWeapon = GetActiveWeapon();
 
+            if (weaponSwitchState == WeaponSwitchState.Up)
+            {
+                isAiming = playerInputHandler.GetAimInputHeld();
+
+                bool successFire = activeWeapon.HandleShootInputs(playerInputHandler.GetFireInputDown(), playerInputHandler.GetFireInputHeld(), playerInputHandler.GetFireInputReleased());
+
+                if (successFire)
+                {
+
+                }
+            }
+
             isAiming = playerInputHandler.GetAimInputHeld();
 
             if (
@@ -151,14 +183,44 @@ namespace Unity.FPS.Gameplay
         private void LateUpdate()
         {
             UpdateWeaponAiming();
+            UpdateWeaponBob();
             UpdateWeaponSwitchng();
+
+            weaponParentSocket.localPosition = weaponMainLocalPosition + m_WeaponBobLocalPosition;
         }
+
+
 
 
         #endregion
 
         #region Custom Method
-        public void SetFov(float fov)
+        private void UpdateWeaponBob()
+        {
+            if (Time.deltaTime == 0) return;
+
+            Vector3 velocity = (playerCharacterController.transform.position - m_LastCharactorPosition) / Time.deltaTime;
+
+            float movementFactor = 0f;
+            if (playerCharacterController.IsGrounded)
+            {
+                movementFactor = Mathf.Clamp01(velocity.magnitude / (playerCharacterController.MaxSpeedOnGround * playerCharacterController.SprintSpeedModifier));
+            }
+
+            m_WeaponBobFactor = Mathf.Lerp(m_WeaponBobFactor, movementFactor, bobSharpness * Time.deltaTime);
+
+            float bobAmount = isAiming ? aimingBobAmount : defaultBobAmount;
+            float frequency = bobFrequency;
+
+            float hBobValue = Mathf.Sin(Time.time * frequency) * bobAmount * m_WeaponBobFactor;
+            float vBobValue = ((Mathf.Sin(Time.time * frequency * 2) * 0.5f) + 0.5f) * bobAmount * m_WeaponBobFactor;
+
+            m_WeaponBobLocalPosition.x = hBobValue;
+            m_WeaponBobLocalPosition.y = Mathf.Abs(vBobValue);
+            m_LastCharactorPosition = playerCharacterController.transform.position;
+        }
+
+        private void SetFov(float fov)
         {
             playerCharacterController.PlayerCamera.fieldOfView = fov;
             weaponCamera.fieldOfView = fov * weaponFovMultiplier;

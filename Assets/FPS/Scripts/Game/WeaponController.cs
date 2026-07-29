@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Unity.FPS.Game
@@ -14,6 +15,14 @@ namespace Unity.FPS.Game
     [RequireComponent(typeof(AudioSource))]
     public class WeaponController : MonoBehaviour
     {
+        public enum ShootType
+        {
+            Manual,
+            Automatic,
+            Charge,
+            Sniper,
+        }
+
         #region Variables
         [SerializeField] private GameObject weaponRoot;
 
@@ -39,6 +48,14 @@ namespace Unity.FPS.Game
         private float aimZoomRatio = 1f;
         [SerializeField, Tooltip("조준 위치 이동시 무기별 위치 조정값")]
         private Vector3 aimOffset = Vector3.zero;
+
+        [SerializeField] private ShootType shootType = ShootType.Manual;
+
+        [SerializeField] private float maxAmmo = 8f;
+        [SerializeField] private float currentAmmo = 0f;
+
+        [SerializeField] private float shootInterval = 0.5f;
+        [SerializeField] private float lastShootTime = 0f;
         #endregion
 
         #region Properties
@@ -48,12 +65,19 @@ namespace Unity.FPS.Game
 
         public float AimZoomRatio => aimZoomRatio;
         public Vector3 AimOffset => aimOffset;
+
+        public CrosshairData CrosshairDefault => crosshairDefault;
+        public CrosshairData CrosshairTargetInSight => crosshairTargetInSight;
+
+
         #endregion
 
         #region Unity Event Method
         private void Awake()
         {
             shootAudioSource = GetComponent<AudioSource>();
+            currentAmmo = maxAmmo;
+            lastShootTime = Time.time;
         }
         #endregion
 
@@ -66,6 +90,47 @@ namespace Unity.FPS.Game
                 shootAudioSource.PlayOneShot(switchWeaponSFX);
             }
             isWeaponActive = show;
+        }
+
+        public bool HandleShootInputs(bool inputDown, bool inputHeld, bool inputReleased)
+        {
+            switch (shootType)
+            {
+                case ShootType.Manual:
+                    if (inputDown)
+                    {
+                        return TryShoot();
+                    }
+                    break;
+                case ShootType.Automatic:
+                    if (inputHeld)
+                    {
+                        return TryShoot();
+                    }
+                    break;
+                case ShootType.Charge:
+                    break;
+                case ShootType.Sniper:
+                    break;
+            }
+            return false;
+        }
+
+        private bool TryShoot()
+        {
+            if (currentAmmo <= 0) return false;
+            if (Time.time - lastShootTime < shootInterval) return false;
+
+            Debug.Log($"{this.name} 발사!");
+            currentAmmo -= 1f;
+            lastShootTime = Time.time;
+            HandleShoot();
+            return true;
+        }
+
+        private void HandleShoot()
+        {
+
         }
         #endregion
     }
