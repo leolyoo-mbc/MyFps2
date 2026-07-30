@@ -56,6 +56,25 @@ namespace Unity.FPS.Game
 
         [SerializeField] private float shootInterval = 0.5f;
         [SerializeField] private float lastShootTime = 0f;
+
+        [SerializeField] private Transform weaponMuzzle;
+        [SerializeField] private GameObject muzzleFlashPrefab;
+        [SerializeField] private AudioClip shootSFX;
+
+        [SerializeField] private float recoilForce = 0.5f;
+
+        [SerializeField, Tooltip("총구 이동 속도")]
+        private Vector3 muzzleWorldVelocity = Vector3.zero;
+        [SerializeField]
+        private Vector3 lastMuzzlePosition = Vector3.zero;
+        [SerializeField, Tooltip("충전량")]
+        private float currentCharge = 0f;
+        [SerializeField, Tooltip("발사체 프리팹")]
+        private ProjectileBase projectilePrefab;
+        [SerializeField, Tooltip("1회 발사 시 생성되는 발사체 개수")]
+        private int bulletsPerShot = 1;
+        [SerializeField, Tooltip("발사각")]
+        private float bulletSpreadAngle = 0f;
         #endregion
 
         #region Properties
@@ -69,6 +88,10 @@ namespace Unity.FPS.Game
         public CrosshairData CrosshairDefault => crosshairDefault;
         public CrosshairData CrosshairTargetInSight => crosshairTargetInSight;
 
+        public float RecoilForce => recoilForce;
+        public Vector3 MuzzleWorldVelocity => muzzleWorldVelocity;
+        public float CurrentCharge => currentCharge;
+        public ProjectileBase ProjectilePrefab => projectilePrefab;
 
         #endregion
 
@@ -78,6 +101,16 @@ namespace Unity.FPS.Game
             shootAudioSource = GetComponent<AudioSource>();
             currentAmmo = maxAmmo;
             lastShootTime = Time.time;
+            lastMuzzlePosition = weaponMuzzle.position;
+        }
+
+        private void Update()
+        {
+            if (Time.deltaTime > 0)
+            {
+                muzzleWorldVelocity = (weaponMuzzle.position - lastMuzzlePosition) / Time.deltaTime;
+            }
+            lastMuzzlePosition = weaponMuzzle.position;
         }
         #endregion
 
@@ -121,7 +154,6 @@ namespace Unity.FPS.Game
             if (currentAmmo <= 0) return false;
             if (Time.time - lastShootTime < shootInterval) return false;
 
-            Debug.Log($"{this.name} 발사!");
             currentAmmo -= 1f;
             lastShootTime = Time.time;
             HandleShoot();
@@ -130,7 +162,30 @@ namespace Unity.FPS.Game
 
         private void HandleShoot()
         {
+            for (int i = 0; i < bulletsPerShot; i++)
+            {
+                Vector3 shotDirection = GetShotDirectionWithinSpead(weaponMuzzle);
 
+                ProjectileBase projectileInstance = Instantiate(projectilePrefab, weaponMuzzle.position, Quaternion.LookRotation(shotDirection));
+                projectileInstance.Shoot(this);
+            }
+
+            if (muzzleFlashPrefab != null)
+            {
+                GameObject muzzleFlashInstance = Instantiate(muzzleFlashPrefab, weaponMuzzle.position, weaponMuzzle.rotation, weaponMuzzle);
+                Destroy(muzzleFlashInstance, 2f);
+            }
+
+            if (shootSFX != null)
+            {
+                shootAudioSource.PlayOneShot(shootSFX);
+            }
+        }
+
+        private Vector3 GetShotDirectionWithinSpead(Transform shootTransform)
+        {
+            float spreadAngleRatio = bulletSpreadAngle / 180f;
+            return Vector3.Slerp(shootTransform.forward, UnityEngine.Random.insideUnitSphere, spreadAngleRatio);
         }
         #endregion
     }

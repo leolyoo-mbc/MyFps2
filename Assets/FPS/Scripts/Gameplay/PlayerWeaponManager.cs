@@ -95,6 +95,18 @@ namespace Unity.FPS.Gameplay
         private Vector3 m_LastCharactorPosition;
         [SerializeField, Tooltip("최종적으로 계산된 흔들림")]
         private Vector3 m_WeaponBobLocalPosition;
+
+        [Header("무기 반동")]
+        [SerializeField, Tooltip("무기가 뒤로 밀리는 속도 Lerp 계수")]
+        private float recoilSharpness = 50f;
+        [SerializeField, Tooltip("무기가 뒤로 밀리는 최대 거리")]
+        private float maxRecoilDistance = 0.5f;
+        [SerializeField, Tooltip("무기가 제자리로 돌아오는 속도 Lerp 계수")]
+        private float recoilRepositionSharpness = 10f;
+        [SerializeField]
+        private Vector3 accumulateRecoil = Vector3.zero;
+        [SerializeField, Tooltip("반동 연산 결과값")]
+        private Vector3 weaponRecoilLocalPosition = Vector3.zero;
         #endregion
 
         #region Properties
@@ -142,7 +154,8 @@ namespace Unity.FPS.Gameplay
 
                 if (successFire)
                 {
-
+                    accumulateRecoil += Vector3.back * activeWeapon.RecoilForce;
+                    accumulateRecoil = Vector3.ClampMagnitude(accumulateRecoil, maxRecoilDistance);
                 }
             }
 
@@ -182,19 +195,35 @@ namespace Unity.FPS.Gameplay
 
         private void LateUpdate()
         {
+            UpdateWeaponRecoil();
             UpdateWeaponAiming();
             UpdateWeaponBob();
             UpdateWeaponSwitchng();
 
-            weaponParentSocket.localPosition = weaponMainLocalPosition + m_WeaponBobLocalPosition;
+            weaponParentSocket.localPosition = weaponMainLocalPosition + m_WeaponBobLocalPosition + weaponRecoilLocalPosition;
         }
-
-
-
-
         #endregion
 
         #region Custom Method
+        private void UpdateWeaponRecoil()
+        {
+            if (weaponRecoilLocalPosition.z >= accumulateRecoil.z * 0.99f)
+            {
+                weaponRecoilLocalPosition = Vector3.Lerp(
+                    weaponRecoilLocalPosition, accumulateRecoil, recoilSharpness * Time.deltaTime
+                    );
+
+            }
+            else
+            {
+                weaponRecoilLocalPosition = Vector3.Lerp(
+                    weaponRecoilLocalPosition, Vector3.zero, recoilRepositionSharpness * Time.deltaTime
+                        );
+
+                accumulateRecoil = weaponRecoilLocalPosition;
+            }
+        }
+
         private void UpdateWeaponBob()
         {
             if (Time.deltaTime == 0) return;

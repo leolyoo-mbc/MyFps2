@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7951103439727585977}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: PistonSocket (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -41,7 +41,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 825220459589154871}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: GunRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -73,7 +73,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7790229181078538301}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: PistonSocket (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -107,7 +107,7 @@ GameObject:
   - component: {fileID: 2225486910712267856}
   - component: {fileID: 8090847488450120274}
   - component: {fileID: 2456260255465805756}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Weapon_Shotgun
   m_TagString: Untagged
   m_Icon: {fileID: 5132851093641282708, guid: 0000000000000000d000000000000000, type: 0}
@@ -245,7 +245,7 @@ MonoBehaviour:
   sourcePrefab: {fileID: 0}
   isWeaponActive: 0
   shootAudioSource: {fileID: 8090847488450120274}
-  switchWeaponSFX: {fileID: 0}
+  switchWeaponSFX: {fileID: 8300000, guid: a7abcd0a486d2ce49af4ea46c9cb42d0, type: 3}
   crosshairDefault:
     CrosshairSprite: {fileID: 21300000, guid: 3b818a47f5d4af84d926e32579cfbd5a, type: 3}
     CrosshairSize: 30
@@ -257,6 +257,20 @@ MonoBehaviour:
   aimZoomRatio: 0.7
   aimOffset: {x: 0, y: 0.13, z: 0}
   shootType: 0
+  maxAmmo: 2
+  currentAmmo: 0
+  shootInterval: 0.5
+  lastShootTime: 0
+  weaponMuzzle: {fileID: 8334323006752503713}
+  muzzleFlashPrefab: {fileID: 748781637555137343, guid: 4f5d4e5eaa0e5104791549cea3dc3f23, type: 3}
+  shootSFX: {fileID: 8300000, guid: 5141467bfa764b247904c0f24f174ea2, type: 3}
+  recoilForce: 0.5
+  muzzleWorldVelocity: {x: 0, y: 0, z: 0}
+  lastMuzzlePosition: {x: 0, y: 0, z: 0}
+  currentCharge: 0
+  projectilePrefab: {fileID: 2165893121807182301, guid: f05c7e6fbbfbe824388456bb4abff9d4, type: 3}
+  bulletsPerShot: 24
+  bulletSpreadAngle: 7
 --- !u!1 &2867801751256125023
 GameObject:
   m_ObjectHideFlags: 0
@@ -266,7 +280,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2404975934069440899}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: PistonSocket (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -300,7 +314,7 @@ GameObject:
   - component: {fileID: 1262935449618622753}
   - component: {fileID: 2610202351315121541}
   - component: {fileID: 2445377965259952752}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Cylinder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -388,7 +402,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 226946101372664820}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: PistonSocket (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -422,7 +436,7 @@ GameObject:
   - component: {fileID: 2212995298065052642}
   - component: {fileID: 32135321772247728}
   - component: {fileID: 682340196304323557}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Cylinder (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -510,7 +524,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6867164317952318004}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: WeaponMesh_Pistol
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -547,7 +561,7 @@ GameObject:
   - component: {fileID: 6867164318176036209}
   - component: {fileID: 6867164318176806225}
   - component: {fileID: 6867164318177937297}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Container_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -638,7 +652,7 @@ GameObject:
   - component: {fileID: 6867164318176036211}
   - component: {fileID: 6867164318176806227}
   - component: {fileID: 6867164318177937299}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -728,7 +742,7 @@ GameObject:
   - component: {fileID: 6867164318176036213}
   - component: {fileID: 6867164318176806229}
   - component: {fileID: 6867164318177937301}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Container_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -819,7 +833,7 @@ GameObject:
   - component: {fileID: 6867164318176036215}
   - component: {fileID: 6867164318176806231}
   - component: {fileID: 6867164318177937303}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Container_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -910,7 +924,7 @@ GameObject:
   - component: {fileID: 6867164318176036217}
   - component: {fileID: 6867164318176806233}
   - component: {fileID: 6867164318177937305}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Front_Piece_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1000,7 +1014,7 @@ GameObject:
   - component: {fileID: 6867164318176036219}
   - component: {fileID: 6867164318176806235}
   - component: {fileID: 6867164318177937307}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Container_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1089,7 +1103,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6867164318176036221}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Weapon_Primary
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1129,7 +1143,7 @@ GameObject:
   - component: {fileID: 6867164318176036223}
   - component: {fileID: 6867164318176806239}
   - component: {fileID: 6867164318177937311}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Primary_Weapon_Front_Piece_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1217,7 +1231,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8334323006752503713}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: GunMuzzle
   m_TagString: Untagged
   m_Icon: {fileID: -5442936267250999957, guid: 0000000000000000d000000000000000, type: 0}
@@ -1250,7 +1264,7 @@ GameObject:
   - component: {fileID: 3588859339244344434}
   - component: {fileID: 8447767181634179601}
   - component: {fileID: 1623558750480576435}
-  m_Layer: 10
+  m_Layer: 3
   m_Name: Cylinder (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
